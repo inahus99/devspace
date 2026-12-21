@@ -1,6 +1,6 @@
 import {
   BarChart3, BookOpen, Boxes, CalendarDays, CalendarPlus, Code2, FileText, Folder, Layers, LayoutDashboard,
-  Library, Link2, ListChecks, Moon, Plus, Settings, Binary,
+  Dumbbell, Library, Link2, ListChecks, Moon, Plus, Settings, Binary,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
@@ -35,8 +35,6 @@ const TYPE_META: Record<SearchResultType, { label: string; icon: typeof FileText
 };
 
 const CAPTURE: { kind: CaptureKind; label: string; icon: typeof FileText; hint: string }[] = [
-  { kind: "note", label: "New note", icon: FileText, hint: "N" },
-  { kind: "snippet", label: "New code snippet", icon: Code2, hint: "S" },
   { kind: "resource", label: "Save a resource / link", icon: Link2, hint: "R" },
   { kind: "dsa", label: "New DSA problem", icon: Binary, hint: "D" },
   { kind: "lld", label: "New LLD exercise", icon: Boxes, hint: "L" },
@@ -51,6 +49,7 @@ const NAV = [
   { to: routes.calendar(), label: "Master Calendar", icon: CalendarDays },
   { to: routes.resources(), label: "Resource Library", icon: Library },
   { to: routes.books(), label: "Bookshelf", icon: BookOpen },
+  { to: "/fitness", label: "Fitness", icon: Dumbbell },
   { to: routes.analytics(), label: "Analytics", icon: BarChart3 },
   { to: routes.settings(), label: "Settings & export", icon: Settings },
 ];
@@ -88,12 +87,12 @@ export function CommandPalette() {
   const captures = CAPTURE.filter((c) => !term || c.label.toLowerCase().includes(term));
   const navs = NAV.filter((n) => !term || n.label.toLowerCase().includes(term));
   const grouped = new Map<SearchResultType, SearchResult[]>();
-  for (const r of results ?? []) grouped.set(r.type, [...(grouped.get(r.type) ?? []), r]);
+  for (const r of results ?? []) if (r.type !== "note" && r.type !== "snippet") grouped.set(r.type, [...(grouped.get(r.type) ?? []), r]);
   const showResults = term.length > 0 && debounced.trim().length > 0;
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen} title="Command palette" description="Search everything or create something new" shouldFilter={false} className="sm:max-w-xl">
-      <CommandInput value={q} onValueChange={setQ} placeholder="Search notes, problems, resources… or type a command" />
+      <CommandInput value={q} onValueChange={setQ} placeholder="Search problems, resources… or type a command" />
       <CommandList className="max-h-[60vh]">
         <CommandEmpty>{isFetching ? <Spinner className="mx-auto" /> : `No results for “${q}”`}</CommandEmpty>
 

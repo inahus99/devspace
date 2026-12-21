@@ -180,10 +180,7 @@ export default function DashboardPage() {
 
           <WorkspaceGrid summaries={dash.data?.workspaces} workspaces={activeWorkspaces} loading={dash.isLoading || wsLoading} />
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Section title="Recently edited notes" bodyClassName="p-1.5">
-              <RecentNotes data={dash.data} />
-            </Section>
+          <div>
             <Section
               title="Recently added resources"
               bodyClassName="p-1.5"
@@ -417,11 +414,9 @@ function WorkspaceGrid({
 
 function summaryLine(s: DashboardResponse["workspaces"][number]): string {
   const parts: string[] = [];
-  if (s.notes) parts.push(`${s.notes} notes`);
   if (s.dsaProblems) parts.push(`${s.dsaProblems} problems`);
   if (s.lldExercises) parts.push(`${s.lldExercises} LLD`);
   if (s.resources) parts.push(`${s.resources} resources`);
-  if (s.snippets) parts.push(`${s.snippets} snippets`);
   return parts.slice(0, 3).join(" · ") || "Empty";
 }
 
@@ -431,38 +426,6 @@ function Metric({ label, value }: { label: string; value: ReactNode }) {
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="font-medium tabular">{value}</dd>
     </div>
-  );
-}
-
-function RecentNotes({ data }: { data: DashboardResponse | undefined }) {
-  const wsMap = useWorkspaceMap();
-  if (!data) return <LoadingRows rows={3} className="p-2" />;
-  if (!data.recentNotes.length) return <p className="px-2 py-3 text-sm text-muted-foreground">No notes yet.</p>;
-  return (
-    <ul>
-      {data.recentNotes.map((n) => {
-        const ws = wsMap.get(n.workspaceId);
-        return (
-          <li key={n.id}>
-            <Link to={routes.note(n.id)} className="block rounded-md px-2 py-1.5 hover:bg-accent/60">
-              <span className="flex items-center gap-2">
-                <FileText className="size-3.5 shrink-0 text-muted-foreground" />
-                <span className="truncate text-sm">{n.title || "Untitled"}</span>
-              </span>
-              <span className="mt-0.5 flex items-center gap-1.5 pl-5.5 text-2xs text-muted-foreground">
-                {ws ? (
-                  <>
-                    <span className="size-1.5 rounded-full" style={{ backgroundColor: ws.color }} />
-                    {ws.name} ·
-                  </>
-                ) : null}
-                {timeAgo(n.updatedAt)}
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 

@@ -152,8 +152,6 @@ export default function WorkspacePage() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
               {ws.kind === "lld" || tabs.includes("lld") ? <DropdownMenuItem onSelect={() => capture("lld")}>LLD exercise</DropdownMenuItem> : null}
-              <DropdownMenuItem onSelect={() => capture("note")}>Note</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => capture("snippet")}>Code snippet</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => capture("resource")}>Resource / link</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => openCapture("book", { workspaceId: ws.id })}>Book</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => openCapture("activity", { workspaceId: ws.id })}>Activity</DropdownMenuItem>

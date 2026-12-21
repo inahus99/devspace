@@ -1,6 +1,6 @@
 import {
-  BarChart3, BookOpen, CalendarDays, ChevronRight, ChevronsLeft, ChevronsRight, Layers, LayoutDashboard, Library,
-  LogOut, Moon, MoreHorizontal, Plus, Search, Settings, Sun, NotebookPen,
+  BarChart3, BookOpen, CalendarDays, ChevronRight, ChevronsLeft, ChevronsRight, Dumbbell, Layers, LayoutDashboard, Library,
+  LogOut, Moon, MoreHorizontal, Plus, Search, Settings, Sun,
 } from "lucide-react";
 import { type DragEvent, type ReactNode, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
@@ -24,9 +24,9 @@ const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/workspaces", label: "My Workspaces", icon: Layers, end: true },
   { to: "/calendar", label: "Master Calendar", icon: CalendarDays },
-  { to: routes.notebooks(), label: "Notes", icon: NotebookPen },
   { to: routes.resources(), label: "Resource Library", icon: Library },
   { to: "/books", label: "Bookshelf", icon: BookOpen },
+  { to: "/fitness", label: "Fitness", icon: Dumbbell },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
 ];
 
@@ -242,8 +242,6 @@ function SidebarIcon({ label, onClick, children }: { label: string; onClick: () 
 }
 
 const QUICK_ADD = [
-  ["note", "Note"],
-  ["snippet", "Code snippet"],
   ["resource", "Resource"],
   ["dsa", "DSA problem"],
   ["lld", "LLD exercise"],

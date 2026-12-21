@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   BookOpen,
   ChevronRight,
   Folder as FolderIcon,
@@ -7,7 +6,6 @@ import {
   FolderPlus,
   FolderTree,
   LayoutGrid,
-  NotebookPen,
   type LucideIcon,
   Plus,
 } from "lucide-react";
@@ -29,8 +27,8 @@ import type { CaptureKind } from "@/stores/ui";
 import { GoodNotesPdfs } from "./GoodNotesPdfs";
 
 /**
- * The Contents tab of a workspace or folder: the way into its notes (which live in the Notes
- * app), its sub-folders as cards, its GoodNotes PDFs, and on a workspace's main page its books.
+ * The Contents tab of a workspace or folder: its sub-folders as cards, its GoodNotes PDFs, and on a
+ * workspace's main page its books.
  * Questions, design exercises and files have their own tabs.
  */
 export function TopicView({
@@ -135,27 +133,9 @@ export function TopicView({
         })}
       </TopicSection>,
     );
-  const notesHref = here ? routes.notebooks(here, { tab: "notes" }) : routes.notesWorkspace(workspace.id);
 
   return (
     <div className="space-y-6">
-      {/* Writing happens in the Notes app; this is the one way in. */}
-      <Link
-        to={notesHref}
-        className="group flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-soft transition-colors hover:border-primary/40 sm:flex-row sm:items-center"
-      >
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-          <NotebookPen className="size-6" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-base font-semibold">Your notes for {title}</span>
-          <span className="mt-0.5 block text-sm text-muted-foreground">Typed notes, code and links are in the Notes app. Handwriting from GoodNotes is saved below as PDFs.</span>
-        </span>
-        <span className="inline-flex h-9 shrink-0 items-center gap-1.5 self-start rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-transform group-hover:translate-x-0.5 sm:self-auto">
-          Go to Notes <ArrowRight className="size-4" />
-        </span>
-      </Link>
-
       <SubTopics
         workspaceId={workspace.id}
         parentId={here}

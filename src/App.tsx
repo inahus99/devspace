@@ -30,6 +30,7 @@ const BookshelfPage = lazy(() => import("@/features/books/BookshelfPage"));
 const BookPage = lazy(() => import("@/features/books/BookPage"));
 const CalendarPage = lazy(() => import("@/features/calendar/CalendarPage"));
 const AnalyticsPage = lazy(() => import("@/features/analytics/AnalyticsPage"));
+const FitnessPage = lazy(() => import("@/features/fitness/FitnessPage"));
 const SettingsPage = lazy(() => import("@/features/settings/SettingsPage"));
 const NotFoundPage = lazy(() => import("@/features/misc/NotFoundPage"));
 
@@ -141,29 +142,16 @@ const devspaceRoutes = [
     children: [
       { path: "/login", element: <LoginPage /> },
       {
-        element: <RequireAuthBare />,
-        children: [
-          notesSeparate
-            ? { path: "notebooks/*", element: toNotes }
-            : {
-                element: <NotesShell />,
-                children: [
-                  { path: "notebooks", element: <NotebooksApp /> },
-                  { path: "notebooks/:folderId", element: <NotebooksApp /> },
-                  { path: "notebooks/w/:workspaceId", element: <WorkspaceTopLevel /> },
-                ],
-              },
-        ],
-      },
-      {
         element: <RequireAuth />,
         children: [
           { index: true, element: <DashboardPage /> },
           { path: "workspaces", element: <WorkspacesPage /> },
           { path: "w/:id", element: <WorkspacePage /> },
-          { path: "notes/:id", element: notesSeparate ? toNotes : <NotePage /> },
-          { path: "snippets/:id", element: notesSeparate ? toNotes : <SnippetPage /> },
-          { path: "diagrams/:id", element: notesSeparate ? toNotes : <Navigate to="/notebooks" replace /> },
+          // Notes were removed from DevSpace; old links land on the dashboard.
+          { path: "notebooks/*", element: <Navigate to="/" replace /> },
+          { path: "notes/:id", element: <Navigate to="/" replace /> },
+          { path: "snippets/:id", element: <Navigate to="/" replace /> },
+          { path: "diagrams/:id", element: <Navigate to="/" replace /> },
           { path: "dsa/:id", element: <DsaProblemPage /> },
           { path: "lld/:id", element: <LldExercisePage /> },
           { path: "resources", element: notesSeparate ? toNotes : <ResourceLibraryPage /> },
@@ -174,6 +162,7 @@ const devspaceRoutes = [
           { path: "planner", element: <PlannerRedirect /> },
           { path: "calendar", element: <CalendarPage /> },
           { path: "analytics", element: <AnalyticsPage /> },
+          { path: "fitness", element: <FitnessPage /> },
           { path: "settings", element: <SettingsPage /> },
           { path: "*", element: <NotFoundPage /> },
         ],

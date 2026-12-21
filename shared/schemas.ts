@@ -179,6 +179,37 @@ export const memoCreateSchema = z.object({
 });
 export const memoUpdateSchema = memoCreateSchema.omit({ workspaceId: true }).partial();
 
+export const FITNESS_GOALS = ["lose_fat", "build_muscle", "maintain"] as const;
+const zMaybe = (min: number, max: number, int = false) => (int ? z.number().int() : z.number()).min(min).max(max).nullable().optional();
+
+export const fitnessProfileSchema = z.object({
+  startDate: zDate.nullable().optional(),
+  goal: z.enum(FITNESS_GOALS).optional(),
+  startWeight: zMaybe(20, 400),
+  goalWeight: zMaybe(20, 400),
+  startUpperWaist: zMaybe(10, 100),
+  startLowerWaist: zMaybe(10, 100),
+  targetCalories: zMaybe(0, 10000, true),
+  targetProtein: zMaybe(0, 1000, true),
+  targetSteps: zMaybe(0, 100000, true),
+  targetSleep: zMaybe(0, 24),
+  targetTrainingDays: zMaybe(0, 7, true),
+  dietPlan: z.string().max(20000).optional(),
+  trainingPlan: z.string().max(20000).optional(),
+});
+
+export const fitnessLogSchema = z.object({
+  weight: zMaybe(20, 400),
+  calories: zMaybe(0, 20000, true),
+  protein: zMaybe(0, 1000, true),
+  steps: zMaybe(0, 200000, true),
+  sleep: zMaybe(0, 24),
+  workout: z.boolean().optional(),
+  upperWaist: zMaybe(10, 100),
+  lowerWaist: zMaybe(10, 100),
+  notes: z.string().max(2000).optional(),
+});
+
 export const dsaProblemCreateSchema = z.object({
   workspaceId: zId,
   folderId: zOptId,
@@ -324,6 +355,9 @@ export type SnippetInput = z.infer<typeof snippetCreateSchema>;
 export type DiagramInput = z.infer<typeof diagramCreateSchema>;
 export type ResourceInput = z.infer<typeof resourceCreateSchema>;
 export type MemoInput = z.infer<typeof memoCreateSchema>;
+export type FitnessProfileInput = z.infer<typeof fitnessProfileSchema>;
+export type FitnessLogInput = z.infer<typeof fitnessLogSchema>;
+export type FitnessGoal = (typeof FITNESS_GOALS)[number];
 export type DsaProblemInput = z.infer<typeof dsaProblemCreateSchema>;
 export type DsaSolutionInput = z.infer<typeof dsaSolutionCreateSchema>;
 export type LldInput = z.infer<typeof lldCreateSchema>;

@@ -9,7 +9,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns";
-import { Check, ChevronLeft, ChevronRight, Clock, ExternalLink, Pencil, Plus, Timer } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Clock, ExternalLink, Pencil, Plus, Timer } from "lucide-react";
 import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import type { ActivityWithLink, Workspace } from "@shared/types";
@@ -17,6 +17,7 @@ import { dayTotals, formatMinutes, formatTime12, intervalMinutes, timeToMinutes,
 import { WorkspaceSelect } from "@/components/common/fields";
 import { ErrorState, Page } from "@/components/common/states";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatDay, fromISODate, relativeDay, toISODate, todayISO } from "@/lib/dates";
@@ -174,9 +175,19 @@ function MonthView({
   const headerDays = Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(new Date(), { weekStartsOn }), i));
   const isWeekend = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
   const MAX = 3;
+  const [openDate, setOpenDate] = useState<string | null>(null);
 
   return (
     <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
+      <DayDialog
+        date={openDate}
+        items={openDate ? (byDate.get(openDate) ?? []) : []}
+        onClose={() => setOpenDate(null)}
+        onOpenDayView={(d) => {
+          setOpenDate(null);
+          onOpenDay(d);
+        }}
+      />
       <div className="grid grid-cols-7 border-b bg-muted/50">
         {headerDays.map((h) => (
           <div
@@ -207,15 +218,28 @@ function MonthView({
                 "hover:bg-accent/40",
                 isToday && "bg-brand-soft hover:bg-brand-soft",
               )}
+              role="button"
+              tabIndex={0}
+              aria-label={`Show tasks for ${formatDay(d, "EEEE, MMMM d")}`}
               onClick={(e) => {
-                if (e.target === e.currentTarget) openCapture("activity", { date: d });
+                // Clicks inside popovers and dialogs (portaled elsewhere in the page) bubble here too.
+                if (e.currentTarget.contains(e.target as Node)) setOpenDate(d);
+              }}
+              onKeyDown={(e) => {
+                if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                  e.preventDefault();
+                  setOpenDate(d);
+                }
               }}
             >
               {isToday ? <span className="pointer-events-none absolute inset-0 ring-1 ring-brand/40 ring-inset" aria-hidden /> : null}
               <div className="flex items-center justify-between gap-1">
                 <button
                   type="button"
-                  onClick={() => onOpenDay(d)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpenDate(d);
+                  }}
                   className={cn(
                     "flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-medium tabular transition-colors",
                     isToday
@@ -236,7 +260,10 @@ function MonthView({
                   ) : null}
                   <button
                     type="button"
-                    onClick={() => openCapture("activity", { date: d })}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openCapture("activity", { date: d });
+                    }}
                     className="flex size-6 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-card hover:text-primary focus-visible:opacity-100"
                     aria-label={`Add activity on ${formatDay(d, "MMMM d")}`}
                   >
@@ -251,7 +278,10 @@ function MonthView({
                 {items.length > MAX ? (
                   <button
                     type="button"
-                    onClick={() => onOpenDay(d)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setOpenDate(d);
+                    }}
                     className="self-start rounded-md px-1.5 py-0.5 text-2xs font-medium text-primary transition-colors hover:bg-secondary"
                   >
                     +{items.length - MAX} more
@@ -295,6 +325,62 @@ function ActivityChip({ activity }: { activity: ActivityWithLink }) {
         <span className={cn("truncate font-medium", done && "font-normal line-through decoration-muted-foreground/50")}>{activity.title}</span>
       </button>
     </ActivityPopover>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Day sheet: everything planned on one day, opened by clicking a day in the month
+// ---------------------------------------------------------------------------
+
+function DayDialog({
+  date,
+  items,
+  onClose,
+  onOpenDayView,
+}: {
+  date: string | null;
+  items: ActivityWithLink[];
+  onClose: () => void;
+  onOpenDayView: (d: string) => void;
+}) {
+  const openCapture = useUi((s) => s.openCapture);
+  const t = dayTotals(items);
+  return (
+    <Dialog open={!!date} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[85vh] gap-3 overflow-y-auto sm:max-w-lg">
+        {date ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>{formatDay(date, "EEEE, MMMM d")}</DialogTitle>
+              <DialogDescription>
+                {relativeDay(date)} · {t.total ? `${t.completed} of ${t.total} done` : "Nothing planned yet"}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid grid-cols-3 gap-2">
+              <MiniStat label="Done" value={`${t.completed}/${t.total}`} />
+              <MiniStat label="Planned" value={formatMinutes(t.plannedMinutes)} icon={<Clock className="size-3" />} />
+              <MiniStat label="Actual" value={formatMinutes(t.actualMinutes)} icon={<Timer className="size-3" />} />
+            </div>
+            <QuickAdd key={date} date={date} />
+            <div className="rounded-xl border bg-card p-1.5 shadow-soft">
+              {items.length ? (
+                items.map((a) => <ActivityItem key={a.id} activity={a} />)
+              ) : (
+                <p className="px-2 py-6 text-center text-sm text-muted-foreground">No tasks for this day.</p>
+              )}
+            </div>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button size="sm" variant="outline" onClick={() => onOpenDayView(date)}>
+                <CalendarDays /> Open day view
+              </Button>
+              <Button size="sm" onClick={() => openCapture("activity", { date })}>
+                <Plus /> Add with times & links
+              </Button>
+            </div>
+          </>
+        ) : null}
+      </DialogContent>
+    </Dialog>
   );
 }
 

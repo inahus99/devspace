@@ -78,6 +78,13 @@
       "when": 1795447138298,
       "tag": "0010_link_note_images",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797836034767,
+      "tag": "0011_fitness",
+      "breakpoints": true
     }
   ]
 }

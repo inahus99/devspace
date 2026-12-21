@@ -278,7 +278,6 @@ function ProblemEditor({ problem }: { problem: DsaProblem }) {
         {/* Side column */}
         <aside className="space-y-4">
           <RevisionPanel problem={problem} />
-          <LinkedSnippets problem={problem} />
           <ActivityHistory problemId={problem.id} />
         </aside>
       </div>
@@ -478,39 +477,6 @@ function RevisionPanel({ problem }: { problem: DsaProblem }) {
           />
         </Field>
         <p className="text-2xs text-muted-foreground">Recalling pushes the next review out (1 → 3 → 7 → 14 → 30 → 60 days). Struggling marks it for revision tomorrow.</p>
-      </div>
-    </section>
-  );
-}
-
-function LinkedSnippets({ problem }: { problem: DsaProblem }) {
-  const openCapture = useUi((s) => s.openCapture);
-  const { data } = useList("snippets", { dsaProblemId: problem.id });
-  return (
-    <section className="rounded-xl border bg-card shadow-soft">
-      <header className="flex items-center justify-between border-b px-4 py-2.5">
-        <h2 className="flex items-center gap-2 text-sm font-medium">
-          <FileCode2 className="size-3.5 text-muted-foreground" /> Linked snippets
-        </h2>
-        <Button size="xs" variant="ghost" onClick={() => openCapture("snippet", { workspaceId: problem.workspaceId, dsaProblemId: problem.id })}>
-          <Plus /> New
-        </Button>
-      </header>
-      <div className="p-2">
-        {!data?.length ? (
-          <p className="px-2 py-3 text-xs text-muted-foreground">Reusable templates (e.g. a binary-search skeleton) linked to this problem appear here.</p>
-        ) : (
-          <ul>
-            {data.map((s) => (
-              <li key={s.id}>
-                <Link to={routes.snippet(s.id)} className="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent">
-                  <span className="truncate">{s.title}</span>
-                  <span className="shrink-0 text-2xs text-muted-foreground">{languageLabel(s.language)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
     </section>
   );

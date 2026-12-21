@@ -9,6 +9,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  real,
   text,
   time,
   timestamp,
@@ -381,6 +382,51 @@ export const memos = pgTable(
 );
 
 // ---------------------------------------------------------------------------
+// Fitness: one profile (goal, starting numbers, daily targets) and one log row per day.
+// ---------------------------------------------------------------------------
+
+export const fitnessProfiles = pgTable("fitness_profiles", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  startDate: date("start_date"),
+  goal: text("goal").notNull().default("lose_fat"),
+  startWeight: real("start_weight"),
+  goalWeight: real("goal_weight"),
+  startUpperWaist: real("start_upper_waist"),
+  startLowerWaist: real("start_lower_waist"),
+  targetCalories: integer("target_calories"),
+  targetProtein: integer("target_protein"),
+  targetSteps: integer("target_steps"),
+  targetSleep: real("target_sleep"),
+  targetTrainingDays: integer("target_training_days"),
+  dietPlan: text("diet_plan").notNull().default(""),
+  trainingPlan: text("training_plan").notNull().default(""),
+  updatedAt: updatedAt(),
+});
+
+export const fitnessLogs = pgTable(
+  "fitness_logs",
+  {
+    id: id(),
+    userId: ownerId(),
+    date: date("date").notNull(),
+    weight: real("weight"),
+    calories: integer("calories"),
+    protein: integer("protein"),
+    steps: integer("steps"),
+    sleep: real("sleep"),
+    workout: boolean("workout").notNull().default(false),
+    upperWaist: real("upper_waist"),
+    lowerWaist: real("lower_waist"),
+    notes: text("notes").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("fitness_logs_user_date_uq").on(t.userId, t.date)],
+);
+
+// ---------------------------------------------------------------------------
 // Books
 // ---------------------------------------------------------------------------
 
@@ -591,6 +637,8 @@ export type CodeSnippet = typeof codeSnippets.$inferSelect;
 export type Diagram = typeof diagrams.$inferSelect;
 export type Resource = typeof resources.$inferSelect;
 export type Memo = typeof memos.$inferSelect;
+export type FitnessProfile = typeof fitnessProfiles.$inferSelect;
+export type FitnessLog = typeof fitnessLogs.$inferSelect;
 export type DsaProblem = typeof dsaProblems.$inferSelect;
 export type DsaSolution = typeof dsaSolutions.$inferSelect;
 export type LldExercise = typeof lldExercises.$inferSelect;

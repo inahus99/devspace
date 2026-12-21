@@ -12,7 +12,7 @@ import { storage } from "../storage.ts";
 
 const {
   users, workspaces, folders, notes, codeSnippets, diagrams, resources, dsaProblems, dsaSolutions, lldExercises, books, bookHighlights,
-  readingLogs, attachments, activities, tags, contentTags, memos,
+  readingLogs, attachments, activities, tags, contentTags, memos, fitnessProfiles, fitnessLogs,
 } = schema;
 
 export const BACKUP_FORMAT = "devspace-backup";
@@ -127,7 +127,7 @@ export function folderPaths(rows: (typeof folders.$inferSelect)[]): Map<string, 
 export async function loadAll(userId: string) {
   const own = <T extends { userId: unknown }>(t: T) => eq((t as unknown as typeof notes).userId, userId);
   const [
-    ws, fs, ns, sn, dg, rs, dp, ds, ll, bk, hl, rl, at, ac, tg, ct, mm, me,
+    ws, fs, ns, sn, dg, rs, dp, ds, ll, bk, hl, rl, at, ac, tg, ct, mm, fp, fl, me,
   ] = await Promise.all([
     db.select().from(workspaces).where(own(workspaces)).orderBy(asc(workspaces.position)),
     db.select().from(folders).where(own(folders)).orderBy(asc(folders.position)),
@@ -146,6 +146,8 @@ export async function loadAll(userId: string) {
     db.select().from(tags).where(own(tags)),
     db.select().from(contentTags).where(own(contentTags)),
     db.select().from(memos).where(own(memos)).orderBy(asc(memos.createdAt)),
+    db.select().from(fitnessProfiles).where(eq(fitnessProfiles.userId, userId)),
+    db.select().from(fitnessLogs).where(own(fitnessLogs)).orderBy(asc(fitnessLogs.date)),
     db.select({ email: users.email, displayName: users.displayName, settings: users.settings, createdAt: users.createdAt })
       .from(users).where(eq(users.id, userId)),
   ]);
@@ -153,7 +155,7 @@ export async function loadAll(userId: string) {
     profile: me[0],
     workspaces: ws, folders: fs, notes: ns, codeSnippets: sn, diagrams: dg, resources: rs, dsaProblems: dp, dsaSolutions: ds,
     lldExercises: ll, books: bk, bookHighlights: hl, readingLogs: rl, attachments: at, activities: ac, tags: tg, contentTags: ct,
-    memos: mm,
+    memos: mm, fitnessProfile: fp[0] ?? null, fitnessLogs: fl,
   };
 }
 
