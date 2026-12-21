@@ -86,7 +86,8 @@ export function ActivityItem({
   const ws = activity.workspaceId ? wsMap.get(activity.workspaceId) : undefined;
   const done = isCompleted(activity);
   const time = timeLabel(activity);
-  const link = activity.link;
+  // Links to removed notes and snippets aren't shown.
+  const link = activity.link && !linkMeta(activity.link.type).retired ? activity.link : null;
   const LinkIcon = link ? linkMeta(link.type).icon : null;
 
   return (

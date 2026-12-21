@@ -29,8 +29,6 @@ const TAB_LABELS: Record<WorkspaceTab, string> = {
   overview: "Progress",
   dsa: "Questions",
   lld: "Design exercises",
-  notes: "Notes",
-  snippets: "Code",
   resources: "Resources",
   files: "Files",
   activities: "Activities",

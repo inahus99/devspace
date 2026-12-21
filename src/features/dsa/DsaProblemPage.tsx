@@ -1,5 +1,5 @@
 import {
-  ArrowLeft, CalendarPlus, CheckCircle2, Code2, ExternalLink, FileCode2, MoreHorizontal, Plus, RotateCcw, SearchX, Star, Trash2, XCircle,
+  ArrowLeft, CalendarPlus, CheckCircle2, Code2, ExternalLink, MoreHorizontal, Plus, RotateCcw, SearchX, Star, Trash2, XCircle,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -29,7 +29,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
@@ -156,10 +155,6 @@ function ProblemEditor({ problem }: { problem: DsaProblem }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => openCapture("snippet", { workspaceId: problem.workspaceId, dsaProblemId: problem.id })}>
-                <FileCode2 /> New linked snippet
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => void remove()}>
                 <Trash2 /> Delete problem
               </DropdownMenuItem>

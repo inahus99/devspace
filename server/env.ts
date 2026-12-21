@@ -20,12 +20,6 @@ const schema = z.object({
   S3_ACCESS_KEY_ID: z.string().optional(),
   S3_SECRET_ACCESS_KEY: z.string().optional(),
   S3_FORCE_PATH_STYLE: bool,
-  /** Public address of the separate Notes app (notebooks, drawings, book reader). Unset: they stay inside DevSpace. */
-  NOTES_URL: z
-    .string()
-    .url()
-    .optional()
-    .transform((v) => v?.replace(/\/+$/, "")),
   /** Railway sets this automatically; used to decide whether the DB needs TLS. */
   PGSSLMODE: z.string().optional(),
 });

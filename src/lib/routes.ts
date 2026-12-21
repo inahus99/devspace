@@ -1,7 +1,6 @@
 import type { SearchResultType } from "@shared/types";
-import { devspaceHref, notesHref } from "./app";
 
-export type WorkspaceTab = "contents" | "overview" | "notes" | "snippets" | "resources" | "files" | "activities" | "dsa" | "lld";
+export type WorkspaceTab = "contents" | "overview" | "resources" | "files" | "activities" | "dsa" | "lld";
 
 const paths = {
   dashboard: () => "/",
@@ -13,13 +12,6 @@ const paths = {
     const q = sp.toString();
     return `/w/${id}${q ? `?${q}` : ""}`;
   },
-  note: (id: string) => `/notes/${id}`,
-  snippet: (id: string) => `/snippets/${id}`,
-  notebooks: (folderId?: string | null, opts?: { tab?: "notes" | "code" | "links" | "pdfs" }) =>
-    folderId ? `/notebooks/${folderId}${opts?.tab ? `?tab=${opts.tab}` : ""}` : "/notebooks",
-  /** Notes app: a workspace's notes, code, links and PDFs that aren't in a folder. */
-  notesWorkspace: (workspaceId: string, opts?: { tab?: "notes" | "code" | "links" | "pdfs" }) =>
-    `/notebooks/w/${workspaceId}${opts?.tab ? `?tab=${opts.tab}` : ""}`,
   dsa: (id: string) => `/dsa/${id}`,
   lld: (id: string) => `/lld/${id}`,
   book: (id: string) => `/books/${id}`,
@@ -39,26 +31,9 @@ const paths = {
   settings: () => "/settings",
 };
 
-type Paths = typeof paths;
-const NOTES_ROUTES = new Set<keyof Paths>(["notebooks", "notesWorkspace", "bookReader", "note", "snippet", "resources"]);
+/** Addresses of every page. */
+export const routes = paths;
 
-/**
- * Addresses of every page. Folders, the book reader, typed notes, code snippets
- * and the links library belong to the Notes app
- * and everything else to DevSpace; when the two run separately, a route that belongs to the
- * other app comes back as its full URL (react-router's Link handles those as normal links).
- */
-export const routes = Object.fromEntries(
-  Object.entries(paths).map(([name, fn]) => [
-    name,
-    (...args: unknown[]) => {
-      const path = (fn as (...a: unknown[]) => string)(...args);
-      return NOTES_ROUTES.has(name as keyof Paths) ? notesHref(path) : devspaceHref(path);
-    },
-  ]),
-) as Paths;
-
-/** Where to navigate for a piece of content (search results, activity links, dashboard). */
 export function contentHref(
   type: SearchResultType | "book",
   id: string,
@@ -70,9 +45,9 @@ export function contentHref(
     case "folder":
       return workspaceId ? routes.workspace(workspaceId, { folder: id }) : routes.workspaces();
     case "note":
-      return routes.note(id);
     case "snippet":
-      return routes.snippet(id);
+      // Notes and code snippets were removed.
+      return routes.dashboard();
     case "dsa":
       return routes.dsa(id);
     case "lld":

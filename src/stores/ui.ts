@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export type CaptureKind = "workspace" | "note" | "snippet" | "resource" | "dsa" | "lld" | "activity" | "book";
+export type CaptureKind = "workspace" | "resource" | "dsa" | "lld" | "activity" | "book";
 
 export interface CaptureRequest {
   kind: CaptureKind;

@@ -11,11 +11,13 @@ export const LINK_TYPES: {
   icon: LucideIcon;
   /** Whether items carry a workspace we can filter by. */
   workspaceScoped: boolean;
+  /** Notes and snippets were removed: old links are still recognised, but not offered or shown. */
+  retired?: boolean;
 }[] = [
-  { type: "note", label: "Note", entity: "notes", field: "noteId", icon: FileText, workspaceScoped: true },
+  { type: "note", label: "Note", entity: "notes", field: "noteId", icon: FileText, workspaceScoped: true, retired: true },
   { type: "dsa", label: "DSA problem", entity: "dsa", field: "dsaProblemId", icon: Target, workspaceScoped: true },
   { type: "lld", label: "LLD exercise", entity: "lld", field: "lldExerciseId", icon: Boxes, workspaceScoped: true },
-  { type: "snippet", label: "Code snippet", entity: "snippets", field: "snippetId", icon: Code2, workspaceScoped: true },
+  { type: "snippet", label: "Code snippet", entity: "snippets", field: "snippetId", icon: Code2, workspaceScoped: true, retired: true },
   { type: "resource", label: "Resource", entity: "resources", field: "resourceId", icon: Link2, workspaceScoped: true },
   { type: "book", label: "Book", entity: "books", field: "bookId", icon: BookOpen, workspaceScoped: false },
 ];

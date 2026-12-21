@@ -280,7 +280,7 @@ function LinkPicker({
         <EnumSelect
           value={linkType}
           onChange={(v) => onChange(v, null)}
-          options={LINK_TYPES.map((l) => l.type)}
+          options={LINK_TYPES.filter((l) => !l.retired).map((l) => l.type)}
           labels={Object.fromEntries(LINK_TYPES.map((l) => [l.type, l.label]))}
           allowNone
           noneLabel="None"

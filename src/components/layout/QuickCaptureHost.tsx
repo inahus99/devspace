@@ -8,8 +8,6 @@ const named = <K extends string>(load: () => Promise<Record<K, ComponentType<Cap
 
 const dialogs = {
   workspace: named(() => import("@/features/workspaces/WorkspaceDialog"), "WorkspaceDialog"),
-  note: named(() => import("@/features/notes/NoteCreateDialog"), "NoteCreateDialog"),
-  snippet: named(() => import("@/features/snippets/SnippetDialog"), "SnippetDialog"),
   resource: named(() => import("@/features/resources/ResourceDialog"), "ResourceDialog"),
   dsa: named(() => import("@/features/dsa/DsaProblemDialog"), "DsaProblemDialog"),
   lld: named(() => import("@/features/lld/LldDialog"), "LldDialog"),

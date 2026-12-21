@@ -7,7 +7,6 @@ import { PageSlot, usePdfDocument } from "@/components/pdf/PdfPages";
 import { EmptyState, ErrorState, FullPageSpinner } from "@/components/common/states";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/api";
-import { isNotesApp } from "@/lib/app";
 import { todayISO } from "@/lib/dates";
 import { useAttachments, useBookProgress, useItem, useUpdate } from "@/lib/queries";
 import { routes } from "@/lib/routes";
@@ -66,7 +65,7 @@ function NoPdf({ book, onUploaded }: { book: Book; onUploaded: () => void }) {
             {busy ? <Loader2 className="animate-spin" /> : <Upload />} Upload PDF
           </Button>
           <Button variant="outline" asChild>
-            <Link to={isNotesApp ? routes.notebooks() : routes.book(book.id)}>{isNotesApp ? "Back" : "Go to the book"}</Link>
+            <Link to={routes.book(book.id)}>Go to the book</Link>
           </Button>
         </div>
       }
@@ -193,8 +192,8 @@ function Reader({ book, url, fileName }: { book: Book; url: string; fileName: st
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b bg-card/80 px-3 py-2 backdrop-blur sm:px-4">
         <Button variant="ghost" size="sm" className="h-8" asChild>
-          <Link to={isNotesApp ? routes.notebooks() : routes.book(book.id)}>
-            <ArrowLeft /> <span className="hidden sm:inline">{isNotesApp ? "Notes" : "Book"}</span>
+          <Link to={routes.book(book.id)}>
+            <ArrowLeft /> <span className="hidden sm:inline">Book</span>
           </Link>
         </Button>
         <p className="min-w-0 flex-1 truncate text-sm font-semibold" title={book.title}>

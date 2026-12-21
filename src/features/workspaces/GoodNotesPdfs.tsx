@@ -13,7 +13,7 @@ const isPdf = (f: File) => f.type === "application/pdf" || f.name.toLowerCase().
 
 /**
  * Handwritten notes from GoodNotes, kept as PDFs in this workspace or folder: export from
- * GoodNotes, then drop the file here. Old DevSpace notebooks saved as PDFs show up here too.
+ * GoodNotes, then drop the file here. Old drawings saved as PDFs show up here too.
  */
 export function GoodNotesPdfs({
   workspaceId,
@@ -100,7 +100,7 @@ export function GoodNotesPdfs({
                 <a href={a.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1" title="Open PDF">
                   <span className="block truncate text-sm font-medium group-hover:text-primary">{a.fileName.replace(/\.pdf$/i, "")}</span>
                   <span className="block truncate text-2xs text-muted-foreground">
-                    {formatBytes(a.sizeBytes)} · {a.label.startsWith("diagram-pdf:") ? "Old DevSpace notebook · " : ""}
+                    {formatBytes(a.sizeBytes)} · {a.label.startsWith("diagram-pdf:") ? "Saved drawing · " : ""}
                     {formatTimestamp(a.createdAt, "MMM d, yyyy")}
                   </span>
                 </a>
